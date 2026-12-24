@@ -20,7 +20,7 @@ nav button.active{background:#fff;color:#0a3a6e;box-shadow:0 8px 20px #0003}nav 
 header{display:flex;gap:10px;align-items:center;max-width:1152px;margin:0 auto 16px}header h1{flex:1;color:var(--primary);margin:0;font-size:28px;font-weight:800;min-width:0}header input{max-width:280px}
 button{padding:10px 14px;border:0;border-radius:12px;cursor:pointer;background:#dceef5;font:inherit;font-weight:700;color:var(--text)}
 button:hover{filter:brightness(1.04)}.primary{background:var(--secondary);color:#fff}.danger{background:var(--danger);color:#fff}.wa{background:#128c7e;color:#fff}
-#menuBtn{display:none}.hidden{display:none}
+#menuBtn{display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--primary);box-shadow:inset 0 0 0 1px var(--border);white-space:nowrap}.hidden{display:none}
 .panel,.stat{background:var(--surface);border-radius:24px;padding:20px;box-shadow:0 1px 2px rgba(6,38,74,.10),0 10px 24px -10px rgba(6,38,74,.28),inset 0 1px 0 #fff;max-width:100%}
 .panel{overflow-x:auto}.panel h2{margin:0 0 14px;font-size:18px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.panel-head h2{margin:0}
 .hero{border-radius:24px;padding:24px;color:#fff;background:linear-gradient(120deg,#052a56,#0b5cad 45%,#12838a 80%,#0a4f96);background-size:220% 220%;animation:hero-pan 14s ease infinite;box-shadow:0 18px 36px -14px rgba(6,38,74,.5)}
@@ -197,7 +197,21 @@ th.actions-th{width:1%;white-space:nowrap;text-align:center}
 
 .toast{position:fixed;bottom:84px;left:50%;transform:translate(-50%,16px);background:#0a3a6e;color:#fff;padding:12px 20px;border-radius:14px;box-shadow:0 10px 28px #0004;opacity:0;transition:.25s;z-index:9999;font-weight:700;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}.toast.err{background:#c0392b}.toast.warn{background:#b7791f}
-.undo-fab{position:fixed;bottom:84px;inset-inline-start:16px;z-index:9998;background:linear-gradient(135deg,#0e7c86,#0a4d7a);color:#fff;border:0;border-radius:999px;padding:11px 18px;font-weight:800;box-shadow:0 8px 22px #0a3a6e44;cursor:pointer;align-items:center;gap:6px}
+.undo-head{background:linear-gradient(135deg,#0e7c86,#0a4d7a);color:#fff;align-items:center;gap:6px;white-space:nowrap}
+.toast{display:flex;align-items:center;gap:14px;justify-content:center;width:max-content}.toast span{min-width:0}
+.toast-undo{background:#fff;color:#0a4d7a;border-radius:999px;padding:5px 14px;font-weight:800;white-space:nowrap}
+main{transition:margin .3s ease}
+@media(min-width:1024px){
+ html.sidebar-collapsed aside{width:78px;padding:14px 10px;overflow-x:hidden}
+ html.sidebar-collapsed main{margin-right:78px}
+ html.sidebar-collapsed #view,html.sidebar-collapsed header{max-width:1560px}
+ html.sidebar-collapsed .brand img{height:56px;padding:6px;border-radius:16px}
+ html.sidebar-collapsed .brand b,html.sidebar-collapsed .brand small,html.sidebar-collapsed .side-dates,html.sidebar-collapsed #estSelect,html.sidebar-collapsed #adminBox,html.sidebar-collapsed .tools,html.sidebar-collapsed #contactsBox,html.sidebar-collapsed .nav-label{display:none!important}
+ html.sidebar-collapsed nav button{justify-content:center;padding:13px 0;position:relative}
+ html.sidebar-collapsed nav button .nb{position:absolute;top:3px;inset-inline-end:3px;margin:0}
+ html.sidebar-collapsed .side-add{font-size:0;padding:10px 0}
+ html.sidebar-collapsed .side-add::after{content:'+';font-size:24px;line-height:1}
+}
 :focus-visible{outline:3px solid #19b3a6;outline-offset:2px}
 @media(max-width:700px){button{min-height:42px}.icon-btn{min-height:38px}.toast{bottom:96px}}
 

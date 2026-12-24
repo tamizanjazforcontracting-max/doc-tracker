@@ -27,7 +27,7 @@ function hijri(d){return d?new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura'
 function h2g(y,m,d){let jd=d+Math.floor((59*(m-1)+1)/2)+354*(y-1)+Math.floor((3+11*y)/30)+1948440-1;let l=jd+68569,n=Math.floor(4*l/146097);l-=Math.floor((146097*n+3)/4);let i=Math.floor(4000*(l+1)/1461001);l-=Math.floor((1461*i/4)-31);let j=Math.floor(80*l/2447),day=l-Math.floor(2447*j/80);l=Math.floor(j/11);let month=j+2-12*l,year=100*(n-49)+i+l;let base=Date.UTC(year,month-1,day);let fmt=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'});for(let off=-3;off<=3;off++){let t=new Date(base+off*864e5);let parts={};fmt.formatToParts(t).forEach(x=>parts[x.type]=+x.value);if(parts.year===y&&parts.month===m&&parts.day===d)return t.toISOString().slice(0,10)}return new Date(base).toISOString().slice(0,10)}
 function nav(){let urgent=docs().filter(d=>days(d.expiry)<=30).length,late=pays().filter(p=>!p.paid&&days(p.due)<0).length;
 let items=[['dashboard','لوحة المتابعة','◈',0],['sheet','الشيت — كل العناصر بالترتيب','▤',0],['calendar','التقويم','▦',urgent],['finance','المالية','◉',late]];if(admin)items.push(['settings','الإعدادات','⚙',0]);
-$('nav').innerHTML=items.map(x=>`<button class="${view==x[0]?'active':''}" onclick="go('${x[0]}')"><i>${x[2]}</i>${x[1]}${x[3]?`<span class="nb">${x[3]}</span>`:''}</button>`).join('');
+$('nav').innerHTML=items.map(x=>`<button class="${view==x[0]?'active':''}" title="${x[1]}" aria-label="${x[1]}" onclick="go('${x[0]}')"><i>${x[2]}</i><span class="nav-label">${x[1]}</span>${x[3]?`<span class="nb">${x[3]}</span>`:''}</button>`).join('');
 let bn=$('bottomNav');if(bn)bn.innerHTML=items.map(x=>`<button class="${view==x[0]?'active':''}" onclick="go('${x[0]}')"><i>${x[2]}</i><span>${x[1].split(' —')[0]}</span></button>`).join('');
 $('estName').textContent=est().name;document.querySelector('.brand small').textContent='تقويم متابعة الوثائق والمالية';
 let today=new Date().toISOString().slice(0,10);$('sideDates').textContent=today+' م · '+hijri(today);
@@ -39,6 +39,8 @@ $('sideAdd').textContent=view=='finance'?'+ إضافة دفعة':'+ إضافة �
 $('adminBox').innerHTML=admin?'<div class="admin-open">جلسة الأدمن مفتوحة</div><button class="ghost" onclick="adminLogout()">خروج الأدمن</button><p>مفتوحة بصلاحية المدير لكل المنشآت</p>':'<button class="teal" onclick="adminLogin()">دخول الأدمن</button>'+(est().password&&!unlocked.has(curEst)?'<button class="ghost" onclick="unlockEst()">مقفلة — فتح التعديل</button>':'');
 $('contactsBox').innerHTML='<h3>مسؤولو المتابعة <span class="nb">'+contacts().length+'</span></h3>'+contacts().map(c=>`<div class="contact"><b>${esc(c.name)}</b><small>${esc(c.phone)}</small></div>`).join('')+'<button class="wa-full" onclick="sendReport()">إرسال التقرير واتساب</button><p style="font-size:12px;color:#ffffff99">تختار مسؤولًا أو أكثر عند الإرسال</p>'}
 function toggleMenu(){let o=$('sidebar').classList.toggle('open');$('scrim').classList.toggle('show',o)}
+function syncSidebarBtn(){let c=document.documentElement.classList.contains('sidebar-collapsed'),b=$('menuBtn');if(b){b.innerHTML=c?'☰ <span>إظهار القائمة</span>':'☰ <span>طي القائمة</span>';b.setAttribute('aria-expanded',String(!c));b.setAttribute('aria-label',c?'إظهار القائمة الجانبية':'طي القائمة الجانبية')}}
+function toggleSidebar(){if(window.innerWidth<=1023)return toggleMenu();let c=document.documentElement.classList.toggle('sidebar-collapsed');try{localStorage.setItem('sidebarCollapsed',c?'1':'0')}catch(e){}syncSidebarBtn()}
 function go(v){view=v;$('sidebar').classList.remove('open');$('scrim').classList.remove('show');render()}
 function filtered(){let q=$('search').value.trim();return docs().filter(d=>!q||JSON.stringify(d).includes(q))}
 function docText(d){return `${d.name}\nالنوع: ${d.type}\nتاريخ الانتهاء: ${d.expiry||'لا يوجد'} (${hijri(d.expiry)})\nالحالة: ${status(d)[0]} ${duration(d.expiry)}`}
@@ -201,15 +203,15 @@ ${rows.map(r=>`<tr><td>${r[0]}</td><td class="pr-name">${esc(r[1])}</td><td>${es
 </tbody><tfoot><tr><td colspan="9">الإجمالي: ${rows.length} عنصر</td><td>${money.toLocaleString('en-US',{minimumFractionDigits:2})} ر.س</td><td></td></tr></tfoot></table>
 <div class="pr-foot">${esc(est().name)} · تقويم متابعة الوثائق والمالية · ${today}</div>`;
 window.print()}
-$('estSelect').onchange=e=>{curEst=+e.target.value;render()};$('search').oninput=render;$('addBtn').onclick=()=>editDoc(0);$('menuBtn').onclick=()=>{const o=$('sidebar').classList.toggle('open');$('scrim').classList.toggle('show',o)};$('scrim').onclick=()=>{$('sidebar').classList.remove('open');$('scrim').classList.remove('show');$('scrim').classList.remove('show')};
+$('estSelect').onchange=e=>{curEst=+e.target.value;render()};$('search').oninput=render;$('addBtn').onclick=()=>editDoc(0);$('menuBtn').onclick=toggleSidebar;syncSidebarBtn();$('scrim').onclick=()=>{$('sidebar').classList.remove('open');$('scrim').classList.remove('show');$('scrim').classList.remove('show')};
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 load();
 
 // ===== تحسينات: تراجع عام، رسائل، بحث شامل، نسخ احتياطي، تنبيهات، اختصارات =====
 let undoStack=[];
-function snap(){try{undoStack.push(JSON.stringify(S));if(undoStack.length>20)undoStack.shift();let b=$('undoBtn');if(b)b.style.display='flex'}catch(e){}}
+function snap(){try{undoStack.push(JSON.stringify(S));if(undoStack.length>20)undoStack.shift();let b=$('undoBtn');if(b)b.style.display='inline-flex'}catch(e){}}
 function undoLast(){if(!undoStack.length)return toast('لا يوجد إجراء للتراجع عنه','err');S=JSON.parse(undoStack.pop());save();render();toast('تم التراجع عن آخر إجراء');if(!undoStack.length&&$('undoBtn'))$('undoBtn').style.display='none'}
-function toast(msg,kind){let t=document.createElement('div');t.className='toast '+(kind||'ok');t.textContent=msg;t.setAttribute('role','status');document.body.appendChild(t);setTimeout(()=>t.classList.add('show'),10);setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),300)},3200)}
+function toast(msg,kind){let t=document.createElement('div');t.className='toast '+(kind||'ok');t.setAttribute('role','status');let s=document.createElement('span');s.textContent=msg;t.appendChild(s);let canUndo=(!kind||kind==='ok')&&typeof undoStack!=='undefined'&&undoStack.length&&msg!=='تم التراجع عن آخر إجراء';if(canUndo){let u=document.createElement('button');u.className='toast-undo';u.textContent='↩ تراجع';u.onclick=()=>{t.remove();undoLast()};t.appendChild(u)}document.body.appendChild(t);setTimeout(()=>t.classList.add('show'),10);setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),300)},canUndo?7000:3200)}
 function exportBackup(){let blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='doc-tracker-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);toast('تم تصدير النسخة الاحتياطية')}
 function importBackup(input){let f=input.files[0];if(!f)return;f.text().then(txt=>{try{let data=JSON.parse(txt);if(!data.documents||!data.payments||!data.establishments)throw 0;if(!confirm('استيراد النسخة الاحتياطية سيستبدل البيانات الحالية. متابعة؟'))return;snap();S=data;curEst=S.establishments[0].id;save();render();toast('تم استيراد النسخة الاحتياطية بنجاح')}catch(e){toast('ملف النسخة الاحتياطية غير صالح','err')}})}
 function enableAlerts(){if(!('Notification' in window))return toast('المتصفح لا يدعم التنبيهات','err');Notification.requestPermission().then(p=>{if(p==='granted'){dueAlerts(true);toast('تم تفعيل تنبيهات الاستحقاق')}else toast('لم يتم منح إذن التنبيهات','err')})}
@@ -223,7 +225,7 @@ document.addEventListener('keydown',e=>{
  if(e.altKey&&['1','2','3','4'].includes(e.key)){e.preventDefault();go(['dashboard','sheet','calendar','finance'][+e.key-1])}
  if(e.key==='Enter'&&document.activeElement===$('search'))globalSearch($('search').value);
 });
-let ub=document.createElement('button');ub.id='undoBtn';ub.className='undo-fab';ub.innerHTML='↩ تراجع';ub.title='تراجع عن آخر إجراء (Ctrl+Z)';ub.setAttribute('aria-label','تراجع عن آخر إجراء');ub.style.display='none';ub.onclick=undoLast;document.body.appendChild(ub);
+if($('undoBtn'))$('undoBtn').onclick=undoLast;
 setTimeout(()=>dueAlerts(),1200);
 
 function dayDetails(iso){currentDay=iso;let ds=docs().filter(x=>x.expiry==iso),ps=pays().filter(x=>x.due==iso);
