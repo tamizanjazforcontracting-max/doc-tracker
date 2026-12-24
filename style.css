@@ -101,9 +101,9 @@ input[type=checkbox]{width:auto;margin:0 6px}.row>input{flex:1 1 90px;width:auto
 .send-head p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
 .send-ico{flex:0 0 52px;width:52px;height:52px;display:grid;place-items:center;font-size:26px;border-radius:16px;background:linear-gradient(135deg,#25d366,#128c7e);box-shadow:0 8px 20px #128c7e44}
 .send-list{display:grid;gap:10px;margin-bottom:14px}
-.card label.send-card{display:flex;align-items:center;gap:12px;margin:0;padding:12px 14px;border:2px solid var(--border);border-radius:18px;background:var(--surface,#fff);cursor:pointer;transition:.2s}
-.card label.send-card:hover{border-color:var(--teal);transform:translateY(-1px)}
-.card label.send-card:has(input:checked){border-color:#128c7e;background:#e9f9f1;box-shadow:0 6px 16px #128c7e22}
+.card .send-card{display:flex;align-items:center;gap:12px;margin:0;padding:12px 14px;border:2px solid var(--border);border-radius:18px;background:var(--surface,#fff);cursor:pointer;transition:.2s}
+.card .send-card:hover{border-color:var(--teal);transform:translateY(-1px)}
+.card .send-card:has(input:checked){border-color:#128c7e;background:#e9f9f1;box-shadow:0 6px 16px #128c7e22}
 .send-avatar{flex:0 0 44px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--teal));color:#fff;font-size:19px;font-weight:800}
 .send-info{flex:1;min-width:0;display:grid;gap:1px}
 .send-info b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -122,7 +122,7 @@ a.wa-send small{opacity:.85;font-weight:700}
 .modal-foot{display:flex;margin-top:10px}
 .btn-close{flex:1;padding:13px;border-radius:16px;background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--border);font-weight:800}
 .btn-close:hover{color:var(--danger);box-shadow:inset 0 0 0 1.5px var(--danger)}
-@media(prefers-color-scheme:dark){.card label.send-card:has(input:checked){background:#0d2b26}.send-head h2{color:var(--text)}}
+@media(prefers-color-scheme:dark){.card .send-card:has(input:checked){background:#0d2b26}.send-head h2{color:var(--text)}}
 
 .contact-card{display:flex;align-items:center;gap:12px;padding:12px 14px;border:2px solid var(--border);border-radius:18px;background:var(--surface,#fff)}
 .contact-card button{flex:0 0 auto}
@@ -140,3 +140,8 @@ a.wa-send small{opacity:.85;font-weight:700}
 .panel h3{color:var(--primary);margin:22px 0 10px;font-size:17px;border-top:1px solid var(--border);padding-top:18px}
 .panel .panel{box-shadow:none;border:1.5px solid var(--border);margin:10px 0}
 @media(max-width:639px){.panel-head h2{font-size:16px;flex:1 1 100%}.contact-card{flex-wrap:wrap}.contact-card .send-info{flex:1 1 55%}}
+
+.send-pick{display:flex;align-items:center;gap:12px;flex:1;min-width:0;margin:0;cursor:pointer}
+.send-manage{display:flex;gap:6px;flex:0 0 auto}
+.send-manage button{padding:7px 10px;border-radius:10px;font-size:13px;font-weight:700}
+@media(max-width:560px){.card .send-card{flex-wrap:wrap}.send-manage{width:100%}.send-manage button{flex:1}}
