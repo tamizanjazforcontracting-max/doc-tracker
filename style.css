@@ -94,3 +94,49 @@ input[type=checkbox]{width:auto;margin:0 6px}.row>input{flex:1 1 90px;width:auto
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(prefers-color-scheme:dark){:root{--bg:#07121d;--surface:#0f1f2f;--alt:#162a3e;--text:#e9f0f6;--muted:#9db0c0;--border:#22394f;--primary:#2f7fb8;--secondary:#57a5d6;--teal:#2fc4b8}aside{background:linear-gradient(180deg,#04182f,#083a66)}select,input,textarea,.panel,.urgent-row,.day,table,.card,.chip,.status-row{background:var(--surface);color:var(--text)}thead th{background:#0a3a6e}}
 @media print{aside,header,#topbar,#bottomNav,.no-print{display:none!important}main{margin:0;padding:0}}
+
+/* نافذة الإرسال */
+.send-head{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.send-head h2{margin:0 0 4px;font-size:22px;color:var(--primary)}
+.send-head p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+.send-ico{flex:0 0 52px;width:52px;height:52px;display:grid;place-items:center;font-size:26px;border-radius:16px;background:linear-gradient(135deg,#25d366,#128c7e);box-shadow:0 8px 20px #128c7e44}
+.send-list{display:grid;gap:10px;margin-bottom:14px}
+.card label.send-card{display:flex;align-items:center;gap:12px;margin:0;padding:12px 14px;border:2px solid var(--border);border-radius:18px;background:var(--surface,#fff);cursor:pointer;transition:.2s}
+.card label.send-card:hover{border-color:var(--teal);transform:translateY(-1px)}
+.card label.send-card:has(input:checked){border-color:#128c7e;background:#e9f9f1;box-shadow:0 6px 16px #128c7e22}
+.send-avatar{flex:0 0 44px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--teal));color:#fff;font-size:19px;font-weight:800}
+.send-info{flex:1;min-width:0;display:grid;gap:1px}
+.send-info b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.send-info small{color:var(--muted);font-size:12.5px;text-align:right}
+.send-card input.sendTo{position:absolute;opacity:0;pointer-events:none}
+.send-check{flex:0 0 26px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;border:2px solid var(--border);color:transparent;font-weight:900;transition:.2s}
+.send-card:has(input:checked) .send-check{background:#128c7e;border-color:#128c7e;color:#fff}
+.send-links{display:grid;gap:10px}
+a.wa-send{display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;text-decoration:none;font-weight:800;font-size:15.5px;box-shadow:0 8px 20px #128c7e40;transition:.2s}
+a.wa-send:hover{transform:translateY(-2px);box-shadow:0 12px 24px #128c7e55}
+a.wa-send span{flex:1}
+a.wa-send small{opacity:.85;font-weight:700}
+.send-empty{margin:0;padding:14px;border:1px dashed var(--border);border-radius:16px;color:var(--muted);text-align:center;font-weight:700}
+.send-actions{display:flex;gap:10px;margin-top:14px}
+.btn-copy{flex:1;padding:13px;border-radius:16px;background:var(--alt,#eef4f8);color:var(--primary);font-weight:800}
+.modal-foot{display:flex;margin-top:10px}
+.btn-close{flex:1;padding:13px;border-radius:16px;background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--border);font-weight:800}
+.btn-close:hover{color:var(--danger);box-shadow:inset 0 0 0 1.5px var(--danger)}
+@media(prefers-color-scheme:dark){.card label.send-card:has(input:checked){background:#0d2b26}.send-head h2{color:var(--text)}}
+
+.contact-card{display:flex;align-items:center;gap:12px;padding:12px 14px;border:2px solid var(--border);border-radius:18px;background:var(--surface,#fff)}
+.contact-card button{flex:0 0 auto}
+.full-btn{width:100%;padding:13px;border-radius:16px;margin-top:10px;font-weight:800}
+.btn-link{display:inline-grid;place-items:center;padding:10px 14px;border-radius:12px;background:#dceef5;color:var(--text);text-decoration:none;font-weight:700}
+.manage-contacts{width:100%;padding:11px;border-radius:14px;margin-top:8px;background:#ffffff1f;color:#fff;font-weight:800;box-shadow:inset 0 0 0 1px #ffffff55}
+.manage-contacts:hover{background:#ffffff33}
+.panel-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.panel-head h2{flex:1}
+
+.row>input,.row>select{min-width:0;flex:1 1 0;width:auto}
+.row>button{flex:0 0 auto}
+.card h2{color:var(--primary);margin-top:0}
+.card .primary.full-btn,.card button.primary{padding:13px 18px;border-radius:16px}
+.panel h3{color:var(--primary);margin:22px 0 10px;font-size:17px;border-top:1px solid var(--border);padding-top:18px}
+.panel .panel{box-shadow:none;border:1.5px solid var(--border);margin:10px 0}
+@media(max-width:639px){.panel-head h2{font-size:16px;flex:1 1 100%}.contact-card{flex-wrap:wrap}.contact-card .send-info{flex:1 1 55%}}
