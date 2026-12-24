@@ -250,3 +250,8 @@ tr.row-sel td{background:#e2f2f5!important}
 #bottomNav button{white-space:nowrap;font-size:12px}
 .donut-wrap{justify-content:center}
 .toast{max-width:min(92vw,560px)}
+.sync-pill{border:1px solid #cbd5e1;background:#f1f5f9;color:#475569;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.sync-pill.ok{background:#dcfce7;border-color:#86efac;color:#166534}
+.sync-pill.busy{background:#fef9c3;border-color:#fde047;color:#854d0e}
+.sync-pill.err{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+@media(max-width:760px){.sync-pill{padding:5px 8px;font-size:11px}}

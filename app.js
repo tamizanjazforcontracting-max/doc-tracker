@@ -16,7 +16,7 @@ function updateSelUI(){let sel=docs().filter(d=>selectedDocs.has(d.id)),n=sel.le
 let admin=sessionStorage.getItem('admin')==='1';let unlocked=new Set(JSON.parse(sessionStorage.getItem('unlocked')||'[]'));
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function load(){render()}
-async function save(){try{localStorage.setItem('docTracker',JSON.stringify(S))}catch(e){alert('تعذر الحفظ محليًا: مساحة المتصفح ممتلئة')}}
+async function save(){try{localStorage.setItem('docTracker',JSON.stringify(S))}catch(e){alert('تعذر الحفظ محليًا: مساحة المتصفح ممتلئة')}if(typeof syncMarkDirty=='function')syncMarkDirty()}
 const est=()=>S.establishments.find(e=>e.id==curEst),docs=()=>S.documents.filter(d=>d.establishmentId==curEst),pays=()=>S.payments.filter(p=>p.establishmentId==curEst),contacts=()=>S.contacts.filter(c=>c.establishmentId==curEst);
 const canEdit=()=>admin||!est().password||unlocked.has(curEst);
 function days(d){return d?Math.round((new Date(d)-new Date(new Date().toDateString()))/864e5):null}
@@ -114,7 +114,7 @@ function delPay(id){if(!admin)return alert('إجراءات الدفعات للأ
 function settings(){if(!admin){$('view').innerHTML='<div class="panel">الإعدادات للأدمن فقط. ادخل من زر دخول الأدمن.</div>';return}
 $('view').innerHTML=`<div class="panel"><h2>إعدادات الأدمن</h2><label>كلمة مرور الأدمن الجديدة (4 خانات على الأقل)</label><input id="newAdmin" type="password"><button class="primary" onclick="setAdmin()">حفظ كلمة مرور الأدمن</button>
 <h3>المنشآت وكلمات المرور</h3>${S.establishments.map(e=>`<div class="panel"><b>${esc(e.name)}</b><br>كلمة المرور: <span id="pw${e.id}">••••••</span> <button onclick="togglePw(${e.id})">إظهار/إخفاء</button><button onclick="copyText(S.establishments.find(x=>x.id==${e.id}).password||'لا توجد كلمة مرور')">نسخ</button><input id="setpw${e.id}" placeholder="كلمة مرور جديدة (4 خانات على الأقل)"><button class="primary" onclick="setEstPw(${e.id})">تغيير كلمة المرور</button><label>التنبيه قبل (يوم)</label><input id="alert${e.id}" type="number" value="${e.alertDays||30}"><button class="primary" onclick="setAlert(${e.id})">حفظ التنبيه</button></div>`).join('')}
-<h3>النسخ الاحتياطي والبيانات</h3><div class="row"><button class="primary" onclick="exportBackup()">⬇ تصدير نسخة احتياطية JSON</button><label class="primary" style="cursor:pointer">⬆ استيراد نسخة احتياطية<input type="file" accept="application/json" hidden onchange="importBackup(this)"></label><button onclick="enableAlerts()">🔔 تفعيل تنبيهات الاستحقاق</button></div><h3>إضافة منشأة</h3><input id="newEst" placeholder="اسم المنشأة"><input id="newEstPw" placeholder="كلمة مرور المنشأة (4 خانات على الأقل)"><button class="primary" onclick="addEst()">+ إضافة منشأة</button>
+<h3>☁ مزامنة الأجهزة (Supabase)</h3><div class="panel" style="margin:0 0 12px"><p style="margin:0 0 8px">عند التفعيل تُحفظ البيانات كاملة في قاعدة بيانات Supabase وتُجلب عند الفتح وتُدفع عند كل تعديل، فتظهر على كل الأجهزة. أدخل نفس الرابط والمفتاح على كل جهاز. المفتاح يُحفظ في متصفح هذا الجهاز فقط ولا يُرفع إلى GitHub.</p><label>رابط المشروع (Project URL)</label><input id="syncUrl" dir="ltr" placeholder="https://xxxx.supabase.co" value="${esc((typeof SYNC!='undefined'&&SYNC.cfg&&SYNC.cfg.url)||'')}"><label>المفتاح العام (anon public key)</label><input id="syncKey" dir="ltr" placeholder="eyJhbGciOi..." value="${esc((typeof SYNC!='undefined'&&SYNC.cfg&&SYNC.cfg.key)||'')}"><div class="row"><button class="primary" onclick="saveSyncCfg()">حفظ وتفعيل المزامنة</button><button onclick="syncPull(true)">⟳ مزامنة الآن (جلب آخر تحديث)</button><button onclick="disableSync()">إيقاف المزامنة</button></div><p>الحالة: <b id="syncState">${typeof SYNC!='undefined'&&SYNC.cfg&&SYNC.cfg.enabled?'المزامنة مفعّلة':'محلي فقط — المزامنة غير مفعّلة'}</b></p><details><summary style="cursor:pointer;font-weight:700">خطوات إنشاء مشروع Supabase مجاني (مرة واحدة)</summary><ol style="line-height:2"><li>افتح supabase.com وأنشئ حسابًا ثم مشروعًا جديدًا (New project) واختر كلمة مرور لقاعدة البيانات واحتفظ بها.</li><li>من القائمة الجانبية افتح SQL Editor ثم New query.</li><li>انسخ محتوى ملف <b>supabase-setup.sql</b> الموجود في مستودع الموقع والصقه ثم اضغط Run.</li><li>من Project Settings ثم API انسخ Project URL والمفتاح anon public.</li><li>الصقهما هنا واضغط «حفظ وتفعيل المزامنة»، وكرر نفس الخطوة على كل جهاز.</li></ol><p>تنبيه: من يملك الرابط والمفتاح يستطيع قراءة البيانات وتعديلها، فلا تنشرهما. الشرح الكامل في ملف SYNC-SETUP.md بالمستودع.</p></details></div><h3>النسخ الاحتياطي والبيانات</h3><div class="row"><button class="primary" onclick="exportBackup()">⬇ تصدير نسخة احتياطية JSON</button><label class="primary" style="cursor:pointer">⬆ استيراد نسخة احتياطية<input type="file" accept="application/json" hidden onchange="importBackup(this)"></label><button onclick="enableAlerts()">🔔 تفعيل تنبيهات الاستحقاق</button></div><h3>إضافة منشأة</h3><input id="newEst" placeholder="اسم المنشأة"><input id="newEstPw" placeholder="كلمة مرور المنشأة (4 خانات على الأقل)"><button class="primary" onclick="addEst()">+ إضافة منشأة</button>
 <h3>مسؤولو المتابعة (${contacts().length})</h3><div class="send-list">${contacts().map(c=>contactCard(c)).join('')||'<p class="send-empty">لا يوجد مسؤول متابعة بعد</p>'}</div><div class="row"><input id="cName" placeholder="اسم المسؤول الجديد"><input id="cPhone" placeholder="رقم الواتساب" dir="ltr"><input id="cRole" placeholder="الدور (اختياري)"><button class="primary" onclick="addContact()">+ إضافة مسؤول</button></div></div>`}
 function togglePw(id){let e=S.establishments.find(x=>x.id==id),el=$('pw'+id);el.textContent=el.textContent.includes('•')?(e.password||'لا توجد'): '••••••'}
 function setAdmin(){let v=$('newAdmin').value;if(v.length<4)return alert('4 خانات على الأقل');S.adminPassword=v;save();alert('تم الحفظ')}
@@ -374,3 +374,53 @@ ${d.urgent.map((x,i)=>`<tr><td>${i+1}</td><td class="pr-name">${esc(x.name)}</td
 </tbody></table>
 <div class="pr-foot">${esc(est().name)} · تقويم متابعة الوثائق والمالية · تقرير ملخص · ${d.today}</div>`;
 logAct('طباعة تقرير ملخص');window.print()}
+
+// ===== SYNC-MODULE-START: مزامنة Supabase بين الأجهزة =====
+const SYNC={cfg:null,meta:{},timer:null,busy:false,suppress:false};
+try{SYNC.cfg=JSON.parse(localStorage.getItem('syncCfg')||'null');SYNC.meta=JSON.parse(localStorage.getItem('syncMeta')||'{}')}catch(e){}
+function syncOn(){return !!(SYNC.cfg&&SYNC.cfg.enabled&&SYNC.cfg.url&&SYNC.cfg.key)}
+function syncSaveMeta(){try{localStorage.setItem('syncMeta',JSON.stringify(SYNC.meta))}catch(e){}}
+function syncStatus(txt,cls){let el=document.getElementById('syncPill');if(el){el.textContent=txt;el.className='sync-pill '+(cls||'')}let st=document.getElementById('syncState');if(st)st.textContent=txt}
+function syncHeaders(extra){return Object.assign({'apikey':SYNC.cfg.key,'Authorization':'Bearer '+SYNC.cfg.key,'Content-Type':'application/json'},extra||{})}
+function syncEndpoint(){return SYNC.cfg.url.replace(/\/+$/,'')+'/rest/v1/doc_tracker_state'}
+async function syncFetchRemote(){let r=await fetch(syncEndpoint()+'?id=eq.main&select=data,updated_at',{headers:syncHeaders()});if(!r.ok)throw new Error('HTTP '+r.status);let rows=await r.json();return rows&&rows.length?rows[0]:null}
+function syncApplyRemote(row){SYNC.suppress=true;S=row.data;try{localStorage.setItem('docTracker',JSON.stringify(S))}catch(e){}if(!S.establishments.find(e=>e.id==curEst))curEst=S.establishments[0].id;SYNC.meta={base:row.updated_at,dirty:false,localAt:row.updated_at};syncSaveMeta();SYNC.suppress=false;render()}
+function syncMarkDirty(){if(SYNC.suppress||!syncOn())return;SYNC.meta.dirty=true;SYNC.meta.localAt=new Date().toISOString();syncSaveMeta();syncStatus('☁ تعديلات بانتظار المزامنة…','busy');clearTimeout(SYNC.timer);SYNC.timer=setTimeout(()=>syncPush(),900)}
+async function syncPush(force){if(!syncOn()||SYNC.busy)return;SYNC.busy=true;syncStatus('☁ جارٍ المزامنة…','busy');
+ try{let remote=await syncFetchRemote();
+  if(remote&&SYNC.meta.base&&remote.updated_at>SYNC.meta.base&&!force){
+   if((SYNC.meta.localAt||'')>remote.updated_at){toast('تنبيه تعارض: وُجد تحديث من جهاز آخر، واعتُمد تعديلك لأنه الأحدث','warn')}
+   else{syncApplyRemote(remote);SYNC.busy=false;syncStatus('☁ متزامن ✓','ok');toast('تنبيه تعارض: اعتُمد آخر تحديث من جهاز آخر','warn');return}}
+  let now=new Date().toISOString();
+  let r=await fetch(syncEndpoint(),{method:'POST',headers:syncHeaders({'Prefer':'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({id:'main',data:S,updated_at:now})});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  SYNC.meta={base:now,dirty:false,localAt:now};syncSaveMeta();
+  syncStatus('☁ متزامن ✓ '+new Date(now).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}),'ok');
+ }catch(e){syncStatus('⚠ تعذرت المزامنة — البيانات محفوظة محليًا','err')}
+ SYNC.busy=false}
+async function syncPull(manual){if(!syncOn()){syncStatus('محلي فقط','off');if(manual)toast('المزامنة غير مفعّلة بعد','warn');return}
+ if(SYNC.busy)return;SYNC.busy=true;syncStatus('☁ جارٍ جلب آخر تحديث…','busy');
+ try{let remote=await syncFetchRemote();
+  if(!remote){SYNC.busy=false;await syncPush(true);toast('تم رفع البيانات الحالية إلى قاعدة البيانات لأول مرة');return}
+  if(!SYNC.meta.base||remote.updated_at>SYNC.meta.base){
+   if(SYNC.meta.dirty&&(SYNC.meta.localAt||'')>remote.updated_at){SYNC.busy=false;toast('تنبيه تعارض: تعديلك المحلي أحدث، جارٍ رفعه','warn');await syncPush(true);return}
+   if(SYNC.meta.dirty)toast('تنبيه تعارض: اعتُمد آخر تحديث من جهاز آخر','warn');
+   syncApplyRemote(remote);syncStatus('☁ متزامن ✓','ok');toast('تم جلب آخر تحديث من قاعدة البيانات');
+  }else if(SYNC.meta.dirty){SYNC.busy=false;await syncPush();return}
+  else{syncStatus('☁ متزامن ✓','ok');if(manual)toast('البيانات محدّثة بالفعل')}
+ }catch(e){syncStatus('⚠ تعذر الاتصال بقاعدة البيانات — العمل محلي','err');if(manual)toast('تعذر الاتصال: تأكد من الرابط والمفتاح وإنشاء الجدول','err')}
+ SYNC.busy=false}
+async function saveSyncCfg(){let url=document.getElementById('syncUrl').value.trim(),key=document.getElementById('syncKey').value.trim();
+ if(!/^https:\/\/.+\.supabase\.co\/?$/.test(url))return alert('أدخل رابط مشروع Supabase صحيحًا مثل https://xxxx.supabase.co');
+ if(key.length<20)return alert('أدخل المفتاح العام anon كاملًا');
+ SYNC.cfg={url:url.replace(/\/+$/,''),key:key,enabled:true};localStorage.setItem('syncCfg',JSON.stringify(SYNC.cfg));
+ syncStatus('☁ جارٍ اختبار الاتصال…','busy');
+ try{let remote=await syncFetchRemote();
+  if(remote&&!SYNC.meta.base){if(confirm('توجد بيانات محفوظة في قاعدة البيانات من جهاز آخر.\nموافق: جلبها واعتمادها هنا.\nإلغاء: رفع بيانات هذا الجهاز فوقها.')){syncApplyRemote(remote);syncStatus('☁ متزامن ✓','ok');toast('تم تفعيل المزامنة وجلب البيانات')}else{await syncPush(true);toast('تم تفعيل المزامنة ورفع بيانات هذا الجهاز')}}
+  else{await syncPull(true);toast('تم تفعيل المزامنة')}
+  render();
+ }catch(e){syncStatus('⚠ فشل الاتصال — تأكد من إنشاء الجدول بملف SQL','err');alert('فشل الاتصال بقاعدة البيانات. تأكد من: الرابط، المفتاح anon، وتنفيذ ملف supabase-setup.sql في SQL Editor.')}}
+function disableSync(){if(SYNC.cfg){SYNC.cfg.enabled=false;localStorage.setItem('syncCfg',JSON.stringify(SYNC.cfg))}syncStatus('محلي فقط','off');toast('أُوقفت المزامنة — العمل محلي على هذا الجهاز');render()}
+(function syncInit(){let h=document.querySelector('header');if(h&&!document.getElementById('syncPill')){let b=document.createElement('button');b.id='syncPill';b.className='sync-pill off';b.title='حالة مزامنة الأجهزة — اضغط لفتح إعدادات المزامنة';b.textContent=syncOn()?'☁ المزامنة مفعّلة':'محلي فقط';b.onclick=()=>{if(admin){view='settings';render()}else toast(syncOn()?'المزامنة مفعّلة — إعداداتها للأدمن':'البيانات محلية على هذا الجهاز — تفعيل المزامنة من إعدادات الأدمن','warn')};let u=document.getElementById('undoBtn');h.insertBefore(b,u||null)}
+ if(syncOn())syncPull();else syncStatus('محلي فقط','off')})();
+// ===== SYNC-MODULE-END =====
