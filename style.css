@@ -182,3 +182,13 @@ aside,header,#topbar,#bottomNav,#scrim,#modal,main,.no-print{display:none!import
 .icon-btn.del-i:hover{background:#fbdede}
 td.actions-cell{width:1%;white-space:nowrap;vertical-align:middle}
 th.actions-th{width:1%;white-space:nowrap;text-align:center}
+.sheet-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 14px}
+.sheet-tools input[type=search]{flex:1 1 200px;min-width:160px}
+.sheet-tools select{flex:0 1 180px;width:auto}
+.cols-menu{position:relative}
+.cols-menu>summary{list-style:none;cursor:pointer;padding:10px 14px;border-radius:12px;background:#dceef5;font-weight:700;color:var(--text)}
+.cols-menu>summary::-webkit-details-marker{display:none}
+.cols-list{position:absolute;inset-inline-start:0;top:calc(100% + 6px);z-index:30;background:var(--surface,#fff);border:1px solid var(--border);border-radius:16px;box-shadow:0 16px 40px #0a3a6e2b;padding:10px;min-width:210px;display:grid;gap:4px}
+.cols-list label{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:10px;cursor:pointer;font-weight:600}
+.cols-list label:hover{background:#eef6fa}
+.cols-list input{width:17px;height:17px;accent-color:#0e7c86}
