@@ -205,3 +205,23 @@ th.actions-th{width:1%;white-space:nowrap;text-align:center}
 .day{position:relative}.day.weekend{background:#f4f8fb}.day-count{position:absolute;top:6px;inset-inline-end:6px;background:linear-gradient(135deg,#0e7c86,#0a4d7a);color:#fff;font-size:10px;font-weight:800;border-radius:999px;min-width:18px;height:18px;display:inline-grid;place-items:center;padding:0 4px}
 .pill.pay.paid{background:#e6f6ec;color:#1e7d46;text-decoration:line-through}
 @media(max-width:700px){.cal{gap:3px}.day{min-height:64px;padding:4px;border-radius:9px}.day small{font-size:8px}.dow{font-size:10px;padding:3px}.cal-head h2{font-size:16px}}
+
+.sel-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#e8f4f7;border:1px solid #bfe0e8;border-radius:14px;padding:9px 12px;margin:0 0 12px}
+.sel-bar b{color:#073b5a}.sel-bar small{color:var(--muted)}
+.sel-th,.sel-cell{width:1%;white-space:nowrap;text-align:center;vertical-align:middle}
+.sel-th input,.sel-cell input{width:19px;height:19px;accent-color:#0e7c86;cursor:pointer}
+tr.row-sel td{background:#e2f2f5!important}
+.export-menu>summary{background:linear-gradient(135deg,#0e7c86,#0a4d7a);color:#fff}
+.export-list button{display:block;width:100%;text-align:start;background:#fff;border:0;border-radius:10px;padding:10px 12px;font-weight:700;cursor:pointer;color:var(--text)}
+.export-list button:hover:not(:disabled){background:#eef6fa}
+.export-list button:disabled{opacity:.45;cursor:not-allowed}
+
+.sel-stats{font-weight:700;color:#0a4d7a;background:#fff;border-radius:999px;padding:4px 10px}
+.sel-stats:empty{display:none}
+.bulk-actions{display:inline-flex;gap:6px;flex-wrap:wrap}
+.bulk-btn.danger{background:#fdecec;color:#c0392b}
+.group-row td{background:linear-gradient(90deg,#dceef5,#eef6fa);font-weight:800;color:#073b5a;padding:9px 12px}
+.import-btn{cursor:pointer;padding:10px 14px;border-radius:12px;background:#dceef5;font-weight:700;color:var(--text);display:inline-flex;align-items:center}
+.log-list{max-height:55dvh;overflow:auto;display:grid;gap:6px;margin:10px 0}
+.log-row{display:flex;gap:10px;align-items:baseline;background:#f2f7fa;border-radius:10px;padding:8px 11px}
+.log-row small{color:var(--muted);white-space:nowrap;direction:ltr}
