@@ -188,7 +188,7 @@ th.actions-th{width:1%;white-space:nowrap;text-align:center}
 .cols-menu{position:relative}
 .cols-menu>summary{list-style:none;cursor:pointer;padding:10px 14px;border-radius:12px;background:#dceef5;font-weight:700;color:var(--text)}
 .cols-menu>summary::-webkit-details-marker{display:none}
-.cols-list{position:absolute;inset-inline-start:0;top:calc(100% + 6px);z-index:30;background:var(--surface,#fff);border:1px solid var(--border);border-radius:16px;box-shadow:0 16px 40px #0a3a6e2b;padding:10px;min-width:210px;display:grid;gap:4px}
+.cols-list{position:absolute;inset-inline-start:0;top:calc(100% + 6px);z-index:30;background:var(--surface,#fff);border:1px solid var(--border);border-radius:16px;box-shadow:0 16px 40px #0a3a6e2b;padding:10px;min-width:150px;display:grid;gap:4px}
 .cols-list label{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:10px;cursor:pointer;font-weight:600}
 .cols-list label:hover{background:#eef6fa}
 .cols-list input{width:17px;height:17px;accent-color:#0e7c86}
@@ -241,3 +241,12 @@ tr.row-sel td{background:#e2f2f5!important}
 .log-row small{color:var(--muted);white-space:nowrap;direction:ltr}
 
 .pr-sec{color:#073b5a;border-bottom:2px solid #0e7c86;padding-bottom:4px;margin:18px 0 8px;font-size:17px}
+
+/* مراجعة شاملة 2026-12-24 */
+.panel label{display:block;margin:14px 0 6px;font-weight:700}
+.panel .row label{display:inline-flex;margin:0}
+.table-wrap td:nth-child(2){text-align:right;font-weight:600}
+.table-wrap td:last-child{white-space:nowrap}
+#bottomNav button{white-space:nowrap;font-size:12px}
+.donut-wrap{justify-content:center}
+.toast{max-width:min(92vw,560px)}
