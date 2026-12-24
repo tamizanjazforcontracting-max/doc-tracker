@@ -225,3 +225,5 @@ tr.row-sel td{background:#e2f2f5!important}
 .log-list{max-height:55dvh;overflow:auto;display:grid;gap:6px;margin:10px 0}
 .log-row{display:flex;gap:10px;align-items:baseline;background:#f2f7fa;border-radius:10px;padding:8px 11px}
 .log-row small{color:var(--muted);white-space:nowrap;direction:ltr}
+
+.pr-sec{color:#073b5a;border-bottom:2px solid #0e7c86;padding-bottom:4px;margin:18px 0 8px;font-size:17px}

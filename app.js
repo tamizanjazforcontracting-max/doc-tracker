@@ -54,7 +54,7 @@ let today=new Date().toISOString().slice(0,10);
 let kpis=[['إجمالي العناصر',ds.length,'▤','k1','all','عنصر متابَع'],['منتهية الصلاحية',ex,'⚠','k2','expired','يحتاج تجديدًا فوريًا'],['تنتهي خلال 30 يومًا',near,'◐','k3','near','جهّز التجديد من الآن'],['سارية المفعول',valid,'✓','k4','valid','خارج فترة الخطر']];
 let pct=n=>ds.length?Math.round(n/ds.length*100):0;
 $('view').innerHTML=`${!canEdit()?`<div class="panel row"><b>وضع المشاهدة والمتابعة فقط</b><span style="color:var(--muted)">التعديل للمدير أو بعد فتح المنشأة</span><button class="primary" onclick="adminLogin()">دخول الأدمن</button></div>`:''}
-<div class="hero"><span class="hero-tag">${today} م · ${hijri(today)}</span><h2>${urgent} عناصر تحتاج إجراءً و${lateP.length} دفعات متأخرة بمبلغ ${late.toLocaleString('en-US')} ر.س</h2><p>متابعة موحدة للإقامات والتراخيص وعقود الإيجار والمركبات والمدفوعات، بالهجري والميلادي، مع تنبيه قبل كل موعد.</p><div class="row"><button class="primary light" onclick="go('sheet')">▤ عرض الشيت</button><button class="ghost" onclick="editDoc(0)">+ إضافة عنصر</button></div></div>
+<div class="hero"><span class="hero-tag">${today} م · ${hijri(today)}</span><h2>${urgent} عناصر تحتاج إجراءً و${lateP.length} دفعات متأخرة بمبلغ ${late.toLocaleString('en-US')} ر.س</h2><p>متابعة موحدة للإقامات والتراخيص وعقود الإيجار والمركبات والمدفوعات، بالهجري والميلادي، مع تنبيه قبل كل موعد.</p><div class="row"><button class="primary light" onclick="go('sheet')">▤ عرض الشيت</button><button class="primary" onclick="summaryMenu()">📊 تصدير تقرير ملخص</button><button class="ghost" onclick="editDoc(0)">+ إضافة عنصر</button></div></div>
 ${urgent&&!alertHidden?`<div class="alert-strip"><b>⚠ تنبيه متابعة</b><span>${ex} منتهية الصلاحية و${near} تنتهي خلال 30 يومًا، و${lateP.length} دفعات متأخرة بمبلغ ${late.toLocaleString('en-US')} ر.س</span><button style="margin-right:auto" onclick="alertHidden=true;render()">✕</button></div>`:''}
 <div class="grid kpis">${kpis.map(x=>`<button class="stat ${x[3]}" onclick="statusFilter='${x[4]}';go('calendar')"><i>${x[2]}</i><span>${x[0]}</span><b>${x[1]}</b><small>${x[5]}</small></button>`).join('')}</div>
 <div class="cols"><div class="panel"><h2>توزيع الحالات</h2><div class="donut-wrap">${donut(ex,near,valid)}<div class="status-rows">${[['ex','منتهية الصلاحية',ex,'expired'],['near','خلال 30 يومًا',near,'near'],['valid','سارية المفعول',valid,'valid']].map(x=>`<button class="status-row" onclick="statusFilter='${x[3]}';go('calendar')"><i class="dot ${x[0]}"></i>${x[1]}<b>${x[2]}</b><small>${pct(x[2])}٪</small></button>`).join('')}</div></div><h3>حسب التصنيف</h3>${Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bar-row"><span>${esc(k)}</span><div class="bar"><i style="width:${v/maxCat*100}%"></i></div><b>${v}</b></div>`).join('')}</div>
@@ -269,3 +269,105 @@ if(!items.length)return alert('لم أجد عناصر صالحة للاستير�
 if(!confirm('استيراد '+items.length+' عنصر من «'+file.name+'» إلى '+est().name+'؟\nأول عنصر: '+items[0].name))return;
 snap();S.documents.push(...items);logAct('استيراد '+items.length+' عنصر من '+file.name);save();render();toast('تم استيراد '+items.length+' عنصر');
 }catch(e){alert('تعذر استيراد الملف: '+e.message)}}
+
+// ===== تقرير ملخص تنفيذي + داشبورد افتراضي =====
+function summaryData(){let ds=docs(),ps=pays(),today=new Date().toISOString().slice(0,10);
+let ex=ds.filter(d=>days(d.expiry)<0),near=ds.filter(d=>days(d.expiry)>=0&&days(d.expiry)<=30),valid=ds.filter(d=>days(d.expiry)>30),noDate=ds.filter(d=>!d.expiry);
+let unpaid=ps.filter(p=>!p.paid),late=unpaid.filter(p=>days(p.due)<0),soon=unpaid.filter(p=>days(p.due)>=0&&days(p.due)<=30),paid=ps.filter(p=>p.paid);
+let sum=a=>a.reduce((x,y)=>x+y.amount,0);
+let cats={};ds.forEach(d=>{cats[d.category]=cats[d.category]||{total:0,ex:0,near:0,valid:0};let c=cats[d.category];c.total++;if(days(d.expiry)<0)c.ex++;else if(days(d.expiry)<=30)c.near++;else c.valid++});
+let months=[];for(let i=0;i<6;i++){let t=new Date();t.setDate(1);t.setMonth(t.getMonth()+i);let k=t.toISOString().slice(0,7);let arr=ds.filter(d=>(d.expiry||'').startsWith(k));months.push({label:t.toLocaleDateString('ar',{month:'long',year:'numeric'}),key:k,count:arr.length,items:arr})}
+let urgent=ds.filter(d=>days(d.expiry)<=30).sort((a,b)=>(a.expiry||'')<(b.expiry||'')?-1:1);
+return{today,ds,ps,ex,near,valid,noDate,unpaid,late,soon,paid,sum,cats,months,urgent,
+ totalDue:sum(unpaid),lateAmt:sum(late),soonAmt:sum(soon),paidAmt:sum(paid)}}
+function summaryMenu(){let d=summaryData();modal(`<h2>📊 تصدير تقرير ملخص</h2>
+<p>تقرير تنفيذي عن ${esc(est().name)} بتاريخ ${d.today} م · ${hijri(d.today)}: ${d.ds.length} عنصر، ${d.ex.length} منتهية، ${d.near.length} تنتهي خلال 30 يومًا، ومستحق مالي ${d.totalDue.toLocaleString('en-US')} ر.س.</p>
+<div class="send-actions" style="display:grid;gap:10px">
+<button class="primary" onclick="closeModal();exportSummaryExcel()">📗 تصدير إكسل متعدد الأوراق</button>
+<button class="primary" onclick="closeModal();printSummary()">🖨 طباعة / حفظ PDF رسمي</button>
+<button onclick="closeModal()">إلغاء</button></div>
+<p><small>أوراق الإكسل: ملخص تنفيذي، الحالات والتصنيفات، انتهاءات الأشهر القادمة، المالية، يحتاج إجراءً الآن.</small></p>`)}
+function xlsxStyles(){return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="yyyy-mm-dd"/><numFmt numFmtId="165" formatCode="#,##0.00"/></numFmts><fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="18"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="14"/><color rgb="FF073B5A"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="12"/><color rgb="FF073B5A"/><name val="Calibri"/></font></fonts><fills count="9"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF073B5A"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9EEF3"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0E7C86"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF2F7FA"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFDE8E8"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF3D6"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE3F6EC"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFD5E2EA"/></left><right style="thin"><color rgb="FFD5E2EA"/></right><top style="thin"><color rgb="FFD5E2EA"/></top><bottom style="thin"><color rgb="FFD5E2EA"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="16">
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyBorder="1"><alignment vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="1" fillId="2" borderId="0" applyFont="1" applyFill="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="2" fillId="3" borderId="0" applyFont="1" applyFill="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="3" borderId="0" applyFill="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="3" fillId="4" borderId="1" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyBorder="1"><alignment vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="5" borderId="1" applyFill="1" applyBorder="1"><alignment vertical="center" wrapText="1"/></xf>
+<xf numFmtId="164" fontId="0" fillId="0" borderId="1" applyNumberFormat="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="165" fontId="0" fillId="0" borderId="1" applyNumberFormat="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="6" borderId="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="7" borderId="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="8" borderId="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="3" fontId="0" fillId="0" borderId="1" applyNumberFormat="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyBorder="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="4" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1"><alignment vertical="center" wrapText="1"/></xf>
+<xf numFmtId="165" fontId="4" fillId="3" borderId="1" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>
+</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`}
+function buildSheet(title,subtitle,heads,rows,widths,moneyCols,dateCols){let d=summaryData();
+let col=n=>{let s='';while(n>0){let m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=(n-m-1)/26}return s};
+let serial=v=>v?Math.round((Date.UTC(...String(v).split('-').map((x,i)=>i==1?x-1:+x))-Date.UTC(1899,11,30))/864e5):'';
+let cell=(r,c,v,st)=>{let ref=col(c)+r;if(v===''||v==null)return`<c r="${ref}" s="${st}"/>`;if(typeof v=='number')return`<c r="${ref}" s="${st}"><v>${v}</v></c>`;return`<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`};
+let ncols=heads.length,last=col(ncols),xml=[];
+xml.push(`<row r="1" ht="30" customHeight="1">${cell(1,1,est().name,1)}</row>`);
+xml.push(`<row r="2" ht="24" customHeight="1">${cell(2,1,title,2)}</row>`);
+xml.push(`<row r="3" ht="20" customHeight="1">${cell(3,1,subtitle+' · تاريخ التقرير: '+d.today+' م · '+hijri(d.today),3)}</row>`);
+xml.push(`<row r="4" ht="36" customHeight="1">${heads.map((h,i)=>cell(4,i+1,h,4)).join('')}</row>`);
+rows.forEach((r,i)=>{let rn=5+i,band=i%2?6:5;
+xml.push(`<row r="${rn}" ht="21" customHeight="1">${r.map((v,c)=>{let st=band;if(moneyCols.includes(c))st=8;else if(dateCols.includes(c)){st=7;v=serial(v)}else if(typeof v=='number')st=13;return cell(rn,c+1,v,st)}).join('')}</row>`)});
+return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" rightToLeft="1"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A5" sqref="A5"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${xml.join('')}</sheetData><mergeCells count="3"><mergeCell ref="A1:${last}1"/><mergeCell ref="A2:${last}2"/><mergeCell ref="A3:${last}3"/></mergeCells><pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup orientation="landscape" paperSize="9" fitToWidth="1" fitToHeight="0"/><headerFooter><oddFooter><C>&amp;P / &amp;N</C></oddFooter></headerFooter></worksheet>`}
+function exportSummaryExcel(){let d=summaryData(),pct=n=>d.ds.length?Math.round(n/d.ds.length*1000)/10:0;
+let sheets=[
+['ملخص تنفيذي','تقويم متابعة الوثائق والمالية — تقرير ملخص تنفيذي','مؤشرات عامة للمنشأة',['المؤشر','العدد / القيمة','النسبة / ملاحظة'],[
+['إجمالي العناصر المتابعة',d.ds.length,'عنصر'],
+['منتهية الصلاحية',d.ex.length,pct(d.ex.length)+'٪ — تحتاج تجديدًا فوريًا'],
+['تنتهي خلال 30 يومًا',d.near.length,pct(d.near.length)+'٪ — جهّز التجديد من الآن'],
+['سارية المفعول',d.valid.length,pct(d.valid.length)+'٪'],
+['بلا تاريخ انتهاء',d.noDate.length,'تحتاج استكمال بيانات'],
+['إجمالي المستحق المالي (ر.س)',d.totalDue,d.unpaid.length+' دفعة مستحقة'],
+['متأخر ماليًا (ر.س)',d.lateAmt,d.late.length+' دفعة متأخرة'],
+['يستحق خلال 30 يومًا (ر.س)',d.soonAmt,d.soon.length+' دفعة'],
+['تم سداده (ر.س)',d.paidAmt,d.paid.length+' دفعة مسددة'],
+['مسؤولو المتابعة',contacts().length,contacts().map(c=>c.name).join('، ')]
+],[42,22,52],[1],[]],
+['الحالات والتصنيفات','توزيع الحالات حسب التصنيف','عدد العناصر بكل حالة داخل كل تصنيف',['التصنيف','الإجمالي','منتهية الصلاحية','قريبة الانتهاء','سارية المفعول'],
+Object.entries(d.cats).sort((a,b)=>b[1].total-a[1].total).map(([k,v])=>[k,v.total,v.ex,v.near,v.valid])
+.concat([['الإجمالي',d.ds.length,d.ex.length,d.near.length,d.valid.length]]),[30,16,20,20,20],[],[]],
+['انتهاءات الأشهر','انتهاءات الأشهر الستة القادمة','عدد العناصر المنتهية في كل شهر',['الشهر','عدد الانتهاءات','أقرب العناصر'],
+d.months.map(m=>[m.label,m.count,m.items.slice(0,3).map(x=>x.name).join('؛ ')||'—']),[28,18,90],[],[]],
+['المالية','المالية المستحقة والمتأخرة','كل الدفعات غير المسددة مرتبة بموعد السداد',['عنوان الدفعة','المبلغ (ر.س)','موعد السداد','الموعد هجري','الحالة','المدة'],
+d.unpaid.slice().sort((a,b)=>a.due<b.due?-1:1).map(p=>[p.title,p.amount,p.due,hijri(p.due),days(p.due)<0?'متأخرة':days(p.due)<=30?'تستحق خلال 30 يومًا':'قادمة',duration(p.due)])
+.concat([['إجمالي المستحق',d.totalDue,'','','المتأخر '+d.lateAmt.toLocaleString('en-US')+' ر.س','']]),[52,18,16,22,24,34],[1],[2]],
+['يحتاج إجراء','أهم العناصر التي تحتاج إجراءً الآن','منتهية أو تنتهي خلال 30 يومًا مرتبة بالأقدم',['م','اسم العنصر','التصنيف','النوع','الرقم المرجعي','الانتهاء ميلادي','الانتهاء هجري','الحالة','المدة'],
+d.urgent.map((x,i)=>[i+1,x.name,x.category,x.type,String(x.ref||''),x.expiry||'',hijri(x.expiry),status(x)[0],duration(x.expiry)]),[6,42,16,18,20,16,22,18,34],[],[5]]
+];
+let files=[['[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+['_rels/.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+['xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><workbookPr/><bookViews><workbookView/></bookViews><sheets>${sheets.map((s,i)=>`<sheet name="${esc(s[0])}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`],
+['xl/_rels/workbook.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+...sheets.map((s,i)=>['xl/worksheets/sheet'+(i+1)+'.xml',buildSheet(s[1],s[2],s[3],s[4],s[5],s[6],s[7])]),
+['xl/styles.xml',xlsxStyles()]];
+let a=document.createElement('a');a.href=URL.createObjectURL(zipStore(files));a.download='تقرير-ملخص-متابعة-الوثائق-'+d.today+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('تم تصدير تقرير الملخص إلى إكسل');logAct('تصدير تقرير ملخص إكسل')}
+function printSummary(){let d=summaryData(),logo=document.querySelector('.brand img')?.src||'',pct=n=>d.ds.length?Math.round(n/d.ds.length*100):0;
+let pa=$('printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
+pa.innerHTML=`<div class="pr-head"><img src="${logo}" alt="اللوجو"><div><h1>${esc(est().name)}</h1><h2>تقويم متابعة الوثائق والمالية — تقرير ملخص تنفيذي</h2><p>تاريخ التقرير: ${d.today} م · ${hijri(d.today)}</p></div></div>
+<div class="pr-summary"><span>إجمالي العناصر: <b>${d.ds.length}</b></span><span class="pr-ex">منتهية الصلاحية: <b>${d.ex.length} (${pct(d.ex.length)}٪)</b></span><span class="pr-near">تنتهي خلال 30 يومًا: <b>${d.near.length} (${pct(d.near.length)}٪)</b></span><span class="pr-ok">سارية المفعول: <b>${d.valid.length} (${pct(d.valid.length)}٪)</b></span><span>إجمالي المستحق: <b>${d.totalDue.toLocaleString('en-US',{minimumFractionDigits:2})} ر.س</b></span><span class="pr-ex">المتأخر ماليًا: <b>${d.lateAmt.toLocaleString('en-US',{minimumFractionDigits:2})} ر.س (${d.late.length} دفعة)</b></span></div>
+<h2 class="pr-sec">توزيع الحالات حسب التصنيف</h2>
+<table class="pr-table"><thead><tr><th>التصنيف</th><th>الإجمالي</th><th>منتهية الصلاحية</th><th>قريبة الانتهاء</th><th>سارية المفعول</th></tr></thead><tbody>
+${Object.entries(d.cats).sort((a,b)=>b[1].total-a[1].total).map(([k,v])=>`<tr><td class="pr-name">${esc(k)}</td><td>${v.total}</td><td>${v.ex}</td><td>${v.near}</td><td>${v.valid}</td></tr>`).join('')}
+</tbody><tfoot><tr><td>الإجمالي</td><td>${d.ds.length}</td><td>${d.ex.length}</td><td>${d.near.length}</td><td>${d.valid.length}</td></tr></tfoot></table>
+<h2 class="pr-sec">انتهاءات الأشهر الستة القادمة</h2>
+<table class="pr-table"><thead><tr><th>الشهر</th><th>عدد الانتهاءات</th></tr></thead><tbody>
+${d.months.map(m=>`<tr><td class="pr-name">${esc(m.label)}</td><td>${m.count}</td></tr>`).join('')}
+</tbody></table>
+<h2 class="pr-sec">المالية المستحقة والمتأخرة</h2>
+<table class="pr-table"><thead><tr><th>عنوان الدفعة</th><th>المبلغ (ر.س)</th><th>موعد السداد</th><th>الحالة</th><th>المدة</th></tr></thead><tbody>
+${d.unpaid.slice().sort((a,b)=>a.due<b.due?-1:1).map(p=>`<tr><td class="pr-name">${esc(p.title)}</td><td>${p.amount.toLocaleString('en-US',{minimumFractionDigits:2})}</td><td>${p.due}</td><td><span class="pr-badge ${days(p.due)<0?'ex':days(p.due)<=30?'near':'ok'}">${days(p.due)<0?'متأخرة':days(p.due)<=30?'خلال 30 يومًا':'قادمة'}</span></td><td>${esc(duration(p.due))}</td></tr>`).join('')||'<tr><td colspan="5">لا دفعات مستحقة</td></tr>'}
+</tbody><tfoot><tr><td>إجمالي المستحق</td><td>${d.totalDue.toLocaleString('en-US',{minimumFractionDigits:2})} ر.س</td><td colspan="3">منه متأخر ${d.lateAmt.toLocaleString('en-US',{minimumFractionDigits:2})} ر.س</td></tr></tfoot></table>
+<h2 class="pr-sec">أهم العناصر التي تحتاج إجراءً الآن (${d.urgent.length})</h2>
+<table class="pr-table"><thead><tr><th>م</th><th>اسم العنصر</th><th>التصنيف</th><th>الرقم المرجعي</th><th>الانتهاء ميلادي</th><th>الانتهاء هجري</th><th>الحالة</th><th>المدة</th></tr></thead><tbody>
+${d.urgent.map((x,i)=>`<tr><td>${i+1}</td><td class="pr-name">${esc(x.name)}</td><td>${esc(x.category)}</td><td dir="ltr">${esc(x.ref||'')}</td><td>${x.expiry||'—'}</td><td>${esc(hijri(x.expiry))}</td><td><span class="pr-badge ${status(x)[1]=='expired'?'ex':'near'}">${status(x)[0]}</span></td><td>${esc(duration(x.expiry))}</td></tr>`).join('')||'<tr><td colspan="8">لا عناصر تحتاج إجراءً</td></tr>'}
+</tbody></table>
+<div class="pr-foot">${esc(est().name)} · تقويم متابعة الوثائق والمالية · تقرير ملخص · ${d.today}</div>`;
+logAct('طباعة تقرير ملخص');window.print()}
